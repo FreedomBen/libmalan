@@ -88,7 +88,7 @@ export async function moderatorAccount(): Promise<any> {
   }
 }
 
-export async function regularAccount(): Promise<users.UserResponse & { session: sessions.SessionResponse }> {
+export async function regularAccount(): Promise<users.BaseUserResp & { session: sessions.SessionResponse }> {
   if (!regular_account) {
     regular_account = await newRegularAccount()
     return regular_account
@@ -98,8 +98,7 @@ export async function regularAccount(): Promise<users.UserResponse & { session: 
 }
 
 export async function newRegularAccount(): Promise<users.BaseUserResp & { session?: sessions.SessionResponse }> {
-  let ra = await users.createUser(base, regularUserParams())
-  ra = ra.data
+  let ra = (await users.createUser(base, regularUserParams())).data
   const session = (await sessions.login(base, ra.username, ra.password)).data
   ra = (await users.acceptTos(forSession(session), ra.id, true)).data
   ra = (await users.acceptPrivacyPolicy(forSession(session), ra.id, true)).data
