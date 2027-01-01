@@ -60,20 +60,26 @@ type BaseUserResp = {
   addresses?: Array<UserAddress>,
 }
 
-type UserResponse = BaseResp & BaseUserResp
+// User methods copy body.data to data and keep HTTP metadata at the top level.
+interface UserDataResponse<T> extends BaseResp {
+  data: T,
+  body: { ok: boolean, code: number, data: T },
+}
 
-type WhoamiResponse = BaseResp & {
+type UserResponse = UserDataResponse<BaseUserResp>
+
+type WhoamiResponse = UserDataResponse<{
   user_id: string,
   user_roles: Array<string>,
   expires_at: string,
   terms_of_service: string,
   privacy_policy: string,
-}
+}>
 
-type ResetPasswordRequestResponse = BaseResp & {
+type ResetPasswordRequestResponse = UserDataResponse<{
   password_reset_token: string,
   password_reset_token_expires_at: string,
-}
+}>
 
 type ResetPasswordResponse = BaseResp & {
   ok: boolean,
